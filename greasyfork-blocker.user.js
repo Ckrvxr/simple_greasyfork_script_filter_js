@@ -105,7 +105,7 @@
     /* ---- filter definitions ---- */
     var FILTERS = {
         nonLatin: /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu,
-        builtinRules: [/VIP视频|全网VIP|视频解析|vip视频|会员视频解析/i]
+        vipResolveRules: [/VIP视频|全网VIP|视频解析|vip视频|会员视频解析/i]
     };
 
     /* ---- persistence ---- */
@@ -232,8 +232,8 @@
                     element.classList.add('bl-blacklisted', 'bl-nl');
                 break;
             case 'bl':
-                for (var ri = 0; ri < FILTERS.builtinRules.length; ri++) {
-                    if (FILTERS.builtinRules[ri].test(name) || FILTERS.builtinRules[ri].test(desc)) {
+                for (var ri = 0; ri < FILTERS.vipResolveRules.length; ri++) {
+                    if (FILTERS.vipResolveRules[ri].test(name) || FILTERS.vipResolveRules[ri].test(desc)) {
                         element.classList.add('bl-blacklisted', 'bl-bl');
                         break;
                     }
