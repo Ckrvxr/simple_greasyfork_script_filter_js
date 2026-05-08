@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Simple GreasyFork Script Filter
-// @name:zh-Hans 简单 GreasyFork 脚本过滤器
-// @name:zh-Hant 簡單 GreasyFork 腳本過濾器
+// @name:zh-CN 简单 GreasyFork 脚本过滤器
+// @name:zh-TW 簡單 GreasyFork 腳本過濾器
 // @name:ja      シンプル GreasyFork スクリプトフィルター
 // @description  Block unwanted scripts on GreasyFork. Non-Latin filter, custom keywords, and per-script hiding. Compatible with most Greasyfork enhancement scripts.
-// @description:zh-Hans 在 GreasyFork 上屏蔽不需要的脚本。非拉丁字符过滤、自定义关键词、按脚本隐藏。兼容大部分 Greasyfork 美化与增强脚本。
-// @description:zh-Hant 在 GreasyFork 上封鎖不需要的腳本。非拉丁字元過濾、自訂關鍵詞、按腳本隱藏。兼容大部分 Greasyfork 美化与增强脚本。
+// @description:zh-CN 在 GreasyFork 上屏蔽不需要的脚本。非拉丁字符过滤、自定义关键词、按脚本隐藏。兼容大部分 Greasyfork 美化与增强脚本。
+// @description:zh-TW 在 GreasyFork 上封鎖不需要的腳本。非拉丁字元過濾、自訂關鍵詞、按腳本隱藏。兼容大部分 Greasyfork 美化与增强脚本。
 // @description:ja      GreasyFork で不要なスクリプトをブロック。非ラテン文字フィルター、カスタムキーワード、スクリプトごとの非表示。大部分 Greasyfork ページをサポート。
 // @namespace    simple_greasyfork_script_filter
 // @version      1.0.0
