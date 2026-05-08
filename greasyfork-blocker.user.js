@@ -55,36 +55,6 @@
             nonLatin: '非拉丁字元過濾',
             nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
             regexMatch: '正規表達式匹配',
-            regexMatchPlace: 're/^test/i, 學習通, 網課',
-            regexMatchNote: '正則或關鍵詞，逗號分隔。',
-            hideScripts: '隱藏腳本',
-            hidePlace: '12345\n67890',
-            hideNote: '每行一個腳本ID。',
-            cancel: '取消',
-            save: '儲存',
-            hide: '隱藏',
-            unhide: '顯示'
-        },
-        'zh-TW': {
-            groupTitle: '封鎖器：',
-            blacklisted: '已封鎖',
-            hidden: '已隱藏',
-            filterSettings: '過濾設定',
-            nonLatin: '非拉丁字元過濾',
-            nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
-            regexMatch: '正規表達式匹配',
-            regexMatchPlace: 're/^test/i\n學習通\n網課',
-            regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
-            hideScripts: '隱藏腳本',
-            hidePlace: '12345\n67890',
-            hideNote: '每行一個腳本ID。',
-            cancel: '取消',
-            save: '儲存',
-            hide: '隱藏',
-            unhide: '顯示'
-        },
-        'zh-HK': {
-            regexMatch: '正規表達式匹配',
             regexMatchPlace: 're/^test/i\n學習通\n網課',
             regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
             hideScripts: '隱藏腳本',
@@ -115,7 +85,9 @@
         }
     };
 
+    var langAlias = { 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', 'zh-MO': 'zh-CN', 'zh-SG': 'zh-CN', 'zh-MY': 'zh-CN' };
     var lang = (document.documentElement.lang || 'en').replace(/_/g, '-');
+    lang = langAlias[lang] || lang;
     if (!LOCALES[lang]) { var l2 = lang.substring(0, 2); lang = LOCALES[l2] ? l2 : 'en'; }
     function T(k) { return (LOCALES[lang] || LOCALES.en)[k] || k; }
 
@@ -131,13 +103,28 @@
         hiddenList: []
     };
 
+    function hiddenIndex(id) {
+        for (var i = 0; i < CFG.hiddenList.length; i++) {
+            if (CFG.hiddenList[i].id === id) return i;
+        }
+        return -1;
+    }
+
     function loadCfg() {
         try {
             CFG.nonLatins = JSON.parse(localStorage.getItem('gf-blocker-nonLatins') || 'false');
             CFG.customBlacklist = localStorage.getItem('gf-blocker-customBlacklist') || '';
             var hl = JSON.parse(localStorage.getItem('gf-blocker-hiddenList') || '[]');
-            CFG.hiddenList = Array.isArray(hl) ? hl.filter(function (e) { return typeof e === 'number' && !isNaN(e); }) : [];
-        } catch (e) {}
+            if (Array.isArray(hl)) {
+                CFG.hiddenList = hl.map(function (e) {
+                    if (typeof e === 'number' && !isNaN(e)) return { id: e, name: '' };
+                    if (e && typeof e.id === 'number' && !isNaN(e.id)) return { id: e.id, name: e.name || '' };
+                    return null;
+                }).filter(function (e) { return e; });
+            } else {
+                CFG.hiddenList = [];
+            }
+        } catch (e) { CFG.hiddenList = []; }
     }
     function saveCfg() {
         localStorage.setItem('gf-blocker-nonLatins', JSON.stringify(CFG.nonLatins));
@@ -189,16 +176,6 @@
     }
     buildCustomBlacklist(CFG.customBlacklist);
 
-    /* ---- helpers ---- */
-    function numArr(a) {
-        if (!a || typeof a.length !== 'number') return [];
-        return a.filter(function (e) { return typeof e === 'number' && !isNaN(e); });
-    }
-    function strToArr(s) {
-        if (!s || typeof s !== 'string') return [];
-        return [...new Set(numArr(s.replace(/[，、]/g, ',').split(/,|\n/).map(function (e) { return parseInt(e); }).filter(function (e) { return !isNaN(e); })))];
-    }
-
     /* ---- CSS ---- */
     var CSS = '\
         .script-list li.bl-blacklisted,\
@@ -248,17 +225,19 @@
     function hideOne(element, id) {
         id = +id;
         if (!(id >= 0)) return;
-        var hidden = CFG.hiddenList.indexOf(id) !== -1;
+        var idx = hiddenIndex(id);
+        var hidden = idx !== -1;
         if (hidden) element.classList.add('bl-hidden');
+        var name = (element.querySelector('.script-link') || {}).textContent || '';
         var btn = document.createElement('span');
         btn.className = 'bl-btn';
         btn.textContent = hidden ? T('unhide') : T('hide');
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
             e.stopImmediatePropagation();
-            var idx = CFG.hiddenList.indexOf(id);
-            if (idx === -1) { CFG.hiddenList.push(id); element.classList.add('bl-hidden'); btn.textContent = T('unhide'); }
-            else { CFG.hiddenList.splice(idx, 1); element.classList.remove('bl-hidden'); btn.textContent = T('hide'); }
+            var i = hiddenIndex(id);
+            if (i === -1) { CFG.hiddenList.push({ id: id, name: name }); element.classList.add('bl-hidden'); btn.textContent = T('unhide'); }
+            else { CFG.hiddenList.splice(i, 1); element.classList.remove('bl-hidden'); btn.textContent = T('hide'); }
             saveCfg();
         });
         var badge = element.querySelector('.badge-js, .badge-css');
@@ -289,7 +268,7 @@
             if (!link) continue;
             var m = /\/scripts\/(\d+)/.exec(link.getAttribute('href') || '');
             var id = m ? +m[1] : 0;
-            if (id > 0 && CFG.hiddenList.indexOf(id) !== -1) {
+            if (id > 0 && hiddenIndex(id) !== -1) {
                 (item.closest('.discussion-list-container') || item).classList.add('bl-hidden');
             }
         }
@@ -335,7 +314,7 @@
 <h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><textarea id="bl-f-cbl" rows="3" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px">' + (CFG.customBlacklist || '') + '</textarea><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;min-height:100px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;min-height:100px">' + (function(){return CFG.hiddenList.map(function(e){return e.id + (e.name ? ' ' + e.name : '');}).join('\n');})() + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
 <div style="text-align:right;margin-top:16px">\
 <button id="bl-cancel" style="padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px">' + T('cancel') + '</button>\
 <button id="bl-save" style="padding:8px 16px;border:none;background:#4f46e5;color:#fff;border-radius:4px;cursor:pointer;font-weight:600">' + T('save') + '</button></div></div></div>';
@@ -357,7 +336,15 @@
         document.getElementById('bl-save').addEventListener('click', function () {
             CFG.nonLatins = document.getElementById('bl-f-nl').checked;
             CFG.customBlacklist = document.getElementById('bl-f-cbl').value || '';
-            CFG.hiddenList = strToArr(document.getElementById('bl-f-hl').value);
+            var hlRaw = document.getElementById('bl-f-hl').value || '';
+            CFG.hiddenList = [];
+            hlRaw.split(/\n/).forEach(function (line) {
+                line = line.trim();
+                if (!line) return;
+                var m = /^(\d+)\s+(.+)$/.exec(line);
+                if (m) { CFG.hiddenList.push({ id: +m[1], name: m[2].trim() }); }
+                else { var n = parseInt(line); if (!isNaN(n)) CFG.hiddenList.push({ id: n, name: '' }); }
+            });
             saveCfg();
             buildCustomBlacklist(CFG.customBlacklist);
             close();
