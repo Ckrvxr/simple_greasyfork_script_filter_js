@@ -105,26 +105,26 @@
 
     /* ---- CSS ---- */
     var CSS = '\
-.script-list li.bl-blacklisted,\
-.script-list li.bl-hidden { display:none }\
-.script-list li.bl-blacklisted { background:rgba(180,40,40,0.06); border-left:3px solid rgba(180,40,40,0.35) }\
-.script-list li.bl-hidden { background:rgba(70,70,200,0.06); border-left:3px solid rgba(70,70,200,0.35) }\
-.bl-btn {\
-    cursor:pointer; font-size:0.75rem; white-space:nowrap; display:inline-flex; align-items:center;\
-    padding:0.2em 0.65em; border-radius:4px; border:1px solid #ccc;\
-    background:linear-gradient(180deg,#f0f0ff,#e0e0f0); color:#222;\
-    margin-left:0.6em; user-select:none\
-}\
-.bl-btn:hover { border-color:#66f; background:linear-gradient(180deg,#e0e0ff,#d0d0f0) }\
-html { --bl-bl-display:none; --bl-hl-display:none }\
-[bl-bl-shown] { --bl-bl-display:list-item }\
-[bl-hl-shown] { --bl-hl-display:list-item }\
-.script-list li.bl-blacklisted { display:var(--bl-bl-display,none) !important }\
-.script-list li.bl-hidden { display:var(--bl-hl-display,none) !important }\
-#bl-bl-opt, #bl-hl-opt { border:none!important; outline:none!important; box-shadow:none!important; background:none!important; color:inherit!important; opacity:0.5 }\
-[bl-bl-shown] #bl-bl-opt { opacity:1 }\
-[bl-hl-shown] #bl-hl-opt { opacity:1 }\
-';
+        .script-list li.bl-blacklisted,\
+        .script-list li.bl-hidden { display:none }\
+        .script-list li.bl-blacklisted { background:rgba(180,40,40,0.06); border-left:3px solid rgba(180,40,40,0.35) }\
+        .script-list li.bl-hidden { background:rgba(70,70,200,0.06); border-left:3px solid rgba(70,70,200,0.35) }\
+        .bl-btn {\
+            cursor:pointer; font-size:0.75rem; white-space:nowrap; display:inline-flex; align-items:center;\
+            padding:0.2em 0.65em; border-radius:4px; border:1px solid #ccc;\
+            background:linear-gradient(180deg,#f0f0ff,#e0e0f0); color:#222;\
+            margin-left:0.6em; user-select:none\
+        }\
+        .bl-btn:hover { border-color:#66f; background:linear-gradient(180deg,#e0e0ff,#d0d0f0) }\
+        html { --bl-bl-display:none; --bl-hl-display:none }\
+        [bl-bl-shown] { --bl-bl-display:list-item }\
+        [bl-hl-shown] { --bl-hl-display:list-item }\
+        .script-list li.bl-blacklisted { display:var(--bl-bl-display,none) !important }\
+        .script-list li.bl-hidden { display:var(--bl-hl-display,none) !important }\
+        #bl-bl-opt, #bl-hl-opt { border:none!important; outline:none!important; box-shadow:none!important; background:none!important; color:inherit!important; opacity:0.5 }\
+        [bl-bl-shown] #bl-bl-opt { opacity:1 }\
+        [bl-hl-shown] #bl-hl-opt { opacity:1 }\
+    ';
 
     function injectCSS() {
         var s = document.createElement('style');
