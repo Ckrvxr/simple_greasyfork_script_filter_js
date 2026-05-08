@@ -26,9 +26,13 @@
             groupTitle: 'Script Filter:',
             blacklisted: 'Blacklisted',
             hidden: 'Hidden',
+            dateFiltered: 'Date Filtered',
             filterSettings: 'Filter Settings',
             nonLatin: 'Non-Latin Filter',
             nonLatinNote: 'Blocks scripts with non-Latin characters',
+            dateFilter: 'Date Filter',
+            dateFilterNote: 'Hide scripts last updated before this date',
+            datePlaceholder: 'YYYY-MM-DD',
             regexMatch: 'Regex Match',
             regexMatchPlace: 're/^test/i\n学习通\n网课',
             regexMatchNote: 'One regex or keyword per line. Lines matching a script\'s name or description will blacklist it.',
@@ -44,9 +48,13 @@
             groupTitle: '脚本过滤器：',
             blacklisted: '已屏蔽',
             hidden: '已隐藏',
+            dateFiltered: '日期过滤',
             filterSettings: '过滤设置',
             nonLatin: '非拉丁字符过滤',
             nonLatinNote: '屏蔽标题或描述含非拉丁字符的脚本',
+            dateFilter: '日期过滤',
+            dateFilterNote: '隐藏指定日期之前最后更新的脚本',
+            datePlaceholder: '年-月-日',
             regexMatch: '正则表达式匹配',
             regexMatchPlace: 're/^test/i\n学习通\n网课',
             regexMatchNote: '每行一个正则或关键词。匹配脚本名称或描述的会被屏蔽。',
@@ -62,9 +70,13 @@
             groupTitle: '腳本過濾器：',
             blacklisted: '已封鎖',
             hidden: '已隱藏',
+            dateFiltered: '日期過濾',
             filterSettings: '過濾設定',
             nonLatin: '非拉丁字元過濾',
             nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
+            dateFilter: '日期過濾',
+            dateFilterNote: '隱藏指定日期之前最後更新的腳本',
+            datePlaceholder: '年-月-日',
             regexMatch: '正規表達式匹配',
             regexMatchPlace: 're/^test/i\n學習通\n網課',
             regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
@@ -80,9 +92,13 @@
             groupTitle: 'スクリプトフィルター：',
             blacklisted: 'ブロック済み',
             hidden: '非表示',
+            dateFiltered: '日付フィルター',
             filterSettings: 'フィルター設定',
             nonLatin: '非ラテン文字フィルター',
             nonLatinNote: '非ラテン文字を含むスクリプトをブロック',
+            dateFilter: '日付フィルター',
+            dateFilterNote: '指定日以前に最終更新されたスクリプトを非表示',
+            datePlaceholder: 'YYYY-MM-DD',
             regexMatch: '正規表現マッチ',
             regexMatchPlace: 're/^test/i\n学習通\nネット授業',
             regexMatchNote: '各行に正規表現またはキーワード。一致するスクリプトはブロックされます。',
@@ -117,7 +133,8 @@
     var CFG = {
         nonLatins: false,
         customBlacklist: '',
-        hiddenList: []
+        hiddenList: [],
+        cutoffDate: ''
     };
 
     function hiddenIndex(id) {
@@ -131,6 +148,7 @@
         try {
             CFG.nonLatins = JSON.parse(localStorage.getItem('gf-blocker-nonLatins') || 'false');
             CFG.customBlacklist = localStorage.getItem('gf-blocker-customBlacklist') || 're/VIP视频|全网VIP|视频解析|vip视频|会员视频解析|学习通|网课助手|[刷网]课|自动[答刷]题|超星|知到|智慧树|自动刷课/i';
+            CFG.cutoffDate = localStorage.getItem('gf-blocker-cutoffDate') || '';
             var hl = JSON.parse(localStorage.getItem('gf-blocker-hiddenList') || '[]');
             if (Array.isArray(hl)) {
                 CFG.hiddenList = hl.map(function (e) {
@@ -146,6 +164,7 @@
     function saveCfg() {
         localStorage.setItem('gf-blocker-nonLatins', JSON.stringify(CFG.nonLatins));
         localStorage.setItem('gf-blocker-customBlacklist', CFG.customBlacklist);
+        localStorage.setItem('gf-blocker-cutoffDate', CFG.cutoffDate);
         localStorage.setItem('gf-blocker-hiddenList', JSON.stringify(CFG.hiddenList));
     }
     loadCfg();
@@ -199,6 +218,7 @@
         .script-list li.bl-hidden { display:none }\
         .script-list li.bl-blacklisted { background:rgba(180,40,40,0.06); border-left:3px solid rgba(180,40,40,0.35) }\
         .script-list li.bl-hidden { background:rgba(70,70,200,0.06); border-left:3px solid rgba(70,70,200,0.35) }\
+        .script-list li.bl-dt { background:rgba(40,180,40,0.06); border-left:3px solid rgba(40,180,40,0.35) }\
         .bl-btn {\
             cursor:pointer; font-size:0.75rem; white-space:nowrap; display:inline-flex; align-items:center;\
             padding:0.2em 0.65em; border-radius:4px; border:1px solid #ccc;\
@@ -206,14 +226,17 @@
             margin-left:0.6em; user-select:none\
         }\
         .bl-btn:hover { border-color:#66f; background:linear-gradient(180deg,#e0e0ff,#d0d0f0) }\
-        html { --bl-bl-display:none; --bl-hl-display:none }\
+        html { --bl-bl-display:none; --bl-hl-display:none; --bl-dt-display:none }\
         [bl-bl-shown] { --bl-bl-display:list-item }\
         [bl-hl-shown] { --bl-hl-display:list-item }\
+        [bl-dt-shown] { --bl-dt-display:list-item }\
         .script-list li.bl-blacklisted { display:var(--bl-bl-display,none) !important }\
         .script-list li.bl-hidden { display:var(--bl-hl-display,none) !important }\
-        #bl-bl-opt, #bl-hl-opt { border:none!important; outline:none!important; box-shadow:none!important; background:none!important; color:inherit!important; opacity:0.5 }\
+        .script-list li.bl-dt { display:var(--bl-dt-display,none) !important }\
+        #bl-bl-opt, #bl-hl-opt, #bl-dt-opt { border:none!important; outline:none!important; box-shadow:none!important; background:none!important; color:inherit!important; opacity:0.5 }\
         [bl-bl-shown] #bl-bl-opt { opacity:1 }\
         [bl-hl-shown] #bl-hl-opt { opacity:1 }\
+        [bl-dt-shown] #bl-dt-opt { opacity:1 }\
     ';
 
     function injectCSS() {
@@ -236,6 +259,11 @@
             case 'cbl':
                 if (customBlacklistFn && (customBlacklistFn(name) >= 0 || customBlacklistFn(desc) >= 0))
                     element.classList.add('bl-blacklisted', 'bl-cbl');
+                break;
+            case 'dt':
+                var updated = element.getAttribute('data-script-updated-date');
+                if (updated && CFG.cutoffDate && updated < CFG.cutoffDate)
+                    element.classList.add('bl-dt');
                 break;
         }
     }
@@ -271,6 +299,7 @@
             if (!(sid > 0)) continue;
             if (CFG.nonLatins) hideBL(el, 'nl');
             if (customBlacklistFn) hideBL(el, 'cbl');
+            if (CFG.cutoffDate) hideBL(el, 'dt');
             hideOne(el, sid);
         }
         updateSidebar();
@@ -301,23 +330,27 @@
         d.innerHTML = T('groupTitle') + '<ul>\
 <li class="list-option"><a href="#" id="bl-bl-opt">' + T('blacklisted') + ' (0)</a></li>\
 <li class="list-option"><a href="#" id="bl-hl-opt">' + T('hidden') + ' (0)</a></li>\
+<li class="list-option"><a href="#" id="bl-dt-opt">' + T('dateFiltered') + ' (0)</a></li>\
 <li class="list-option"><a href="#" id="bl-set">' + T('filterSettings') + '</a></li></ul>';
         var f = g.querySelector('div');
         (f || g).parentNode.insertBefore(d, f || null);
         var toggle = function (t) {
-            var a = t === 'bl' ? 'bl-bl-shown' : 'bl-hl-shown';
+            var a = t === 'bl' ? 'bl-bl-shown' : t === 'hl' ? 'bl-hl-shown' : 'bl-dt-shown';
             if (document.documentElement.hasAttribute(a)) document.documentElement.removeAttribute(a);
             else document.documentElement.setAttribute(a, '');
         };
         (document.getElementById('bl-bl-opt') || {}).addEventListener('click', function (e) { e.preventDefault(); toggle('bl'); });
         (document.getElementById('bl-hl-opt') || {}).addEventListener('click', function (e) { e.preventDefault(); toggle('hl'); });
+        (document.getElementById('bl-dt-opt') || {}).addEventListener('click', function (e) { e.preventDefault(); toggle('dt'); });
         (document.getElementById('bl-set') || {}).addEventListener('click', function (e) { e.preventDefault(); openSettings(); });
     }
     function updateSidebar() {
         var bl = document.getElementById('bl-bl-opt');
         var hl = document.getElementById('bl-hl-opt');
+        var dt = document.getElementById('bl-dt-opt');
         if (bl) bl.textContent = T('blacklisted') + ' (' + document.querySelectorAll('.script-list li.bl-blacklisted').length + ')';
         if (hl) hl.textContent = T('hidden') + ' (' + document.querySelectorAll('.script-list li.bl-hidden').length + ')';
+        if (dt) dt.textContent = T('dateFiltered') + ' (' + document.querySelectorAll('.script-list li.bl-dt').length + ')';
     }
 
     /* ---- settings modal ---- */
@@ -330,6 +363,7 @@
 <div style="background:#fff;max-width:460px;width:90%;border-radius:8px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;color:#222;font-family:sans-serif;font-size:14px;line-height:1.5">\
 <h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('dateFilter') + '</label><input type="date" id="bl-f-dt" value="' + (CFG.cutoffDate || '') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px"><span style="font-size:12px;color:#888">' + T('dateFilterNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><textarea id="bl-f-cbl" rows="3" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;font-family:monospace">' + (CFG.customBlacklist || '') + '</textarea><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label>\
 <div style="display:flex;gap:4px;margin-bottom:6px">\
@@ -399,6 +433,7 @@
         document.getElementById('bl-save').addEventListener('click', function () {
             CFG.nonLatins = document.getElementById('bl-f-nl').checked;
             CFG.customBlacklist = document.getElementById('bl-f-cbl').value || '';
+            CFG.cutoffDate = document.getElementById('bl-f-dt').value || '';
             CFG.hiddenList = _hl;
             saveCfg();
             buildCustomBlacklist(CFG.customBlacklist);
