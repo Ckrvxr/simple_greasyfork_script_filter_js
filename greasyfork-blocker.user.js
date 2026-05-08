@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         GreasyFork Blocker
-// @description  Block unwanted scripts on GreasyFork. Built-in blacklist, custom keywords, Non-Latin filter, and per-script hiding.
+// @description  Block unwanted scripts on GreasyFork. Non-Latin filter, custom keywords, and per-script hiding.
 // @match        https://greasyfork.org/*
 // @run-at       document-end
 // @grant        none
@@ -11,17 +11,12 @@
 
     /* ---- filter definitions ---- */
     var FILTERS = {
-        nonLatin: /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu,
-        rules: [
-            /[^a-zA-Z](Aimbot|AntiGame|Agar|agar\.?io|agma\.?io|alis\.io|angel\.io|ExtencionRipXChetoMalo|AposBot|DFxLite|ZTx-Lite|AposFeedingBot|AposLoader|Balz|Blah Blah|Orc Clan Script|Astro\s*Empires|^\s*Attack|^\s*Battle|BiteFight|Blood\s*Wars|Bloble|Bonk|Bots|Bots4|Brawler|\bBvS\b|Business\s*Tycoon|Castle\s*Age|City\s*Ville|chopcoin\.io|Comunio|Conquer\s*Club|CosmoPulse|cursors\.io|Dark\s*Orbit|Dead\s*Frontier|Diep\.io|\bDOA\b|doblons\.io|DotD|Dossergame|Dragons\s*of\s*Atlantis|driftin\.io|Dugout|\bDS[a-z]+\n|elites\.io|Empire\s*Board|eRep(ublik)?|Epicmafia|Epic.*War|ExoPlanet|Falcon Tools|Feuerwache|Farming|FarmVille|Fightinfo|Frontier\s*Ville|Ghost\s*Trapper|Gladiatus|Goalline|Gondal|gota\.io|Grepolis|Hobopolis|\bhwm(\b|_)|Ikariam|\bIT2\b|Jellyneo|Kapi\s*Hospital|Kings\s*Age|Kingdoms?\s*of|knastv(o|oe)gel|Knight\s*Fight|\b(Power)?KoC(Atta?ck)?\b|\bKOL\b|Kongregate|Krunker|Last\s*Emperor|Legends?\s*of|Light\s*Rising|lite\.ext\.io|Lockerz|\bLoU\b|Mafia\s*(Wars|Mofo)|Menelgame|Mob\s*Wars|Mouse\s*Hunt|Molehill\s*Empire|MooMoo|MyFreeFarm|narwhale\.io|Neopets|NeoQuest|Nemexia|\bOGame\b|Ogar(io)?|Pardus|Pennergame|Pigskin\s*Empire|PlayerScripts|pokeradar\.io|Popmundo|Po?we?r\s*(Bot|Tools)|PsicoTSI|Ravenwood|Schulterglatze|Skribbl|slither\.io|slitherplus\.io|slitheriogameplay|SpaceWars|splix\.io|Survivio|\bSW_[a-z]+\n|\bSnP\b|The\s*Crims|The\s*West|torto\.io|Travian|Treasure\s*Isl(and|e)|Tribal\s*Wars|TW.?PRO|Vampire\s*Wars|vertix\.io|War\s*of\s*Ninja|World\s*of\s*Tanks|West\s*Wars|wings\.io|\bWoD\b|World\s*of\s*Dungeons|wtf\s*battles|Wurzelimperium|Yohoho|Zombs)[^a-zA-Z]/iu,
-            /\bagar(\.?io)?\b|\bagma(\.?io)?\b|\baimbot\b|\barras(\.?io)?\b|\bbots?\b|\bbubble(\.?am)?\b|\bcheats?\b|\bdiep(\.?io)?\b|\bfreebitco(\.?in)?\b|\bgota(\.?io)?\b|\bhacks?\b|\bkrunker(\.?io)?\b|\blostworld(\.?io)?\b|\bmoomoo(\.?io)?\b|\broblox(\.com)?\b|\bshell\sshockers\b|\bshellshock(\.?io)?\b|\bshellshockers\b|\bskribbl(\.?io)?\b|\bslither(\.?io)?\b|\bsurviv(\.?io)?\b|\btaming(\.?io)?\b|\bvenge(\.?io)?\b|\bvertix(\.?io)?\b|\bzombs(\.?io)?\b/iu
-        ]
+        nonLatin: /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu
     };
 
     /* ---- persistence ---- */
     var CFG = {
         nonLatins: false,
-        blacklist: true,
         customBlacklist: '',
         hiddenList: []
     };
@@ -29,7 +24,6 @@
     function loadCfg() {
         try {
             CFG.nonLatins = JSON.parse(localStorage.getItem('gf-blocker-nonLatins') || 'false');
-            CFG.blacklist = JSON.parse(localStorage.getItem('gf-blocker-blacklist') || 'true');
             CFG.customBlacklist = localStorage.getItem('gf-blocker-customBlacklist') || '';
             var hl = JSON.parse(localStorage.getItem('gf-blocker-hiddenList') || '[]');
             CFG.hiddenList = Array.isArray(hl) ? hl.filter(function (e) { return typeof e === 'number' && !isNaN(e); }) : [];
@@ -37,7 +31,6 @@
     }
     function saveCfg() {
         localStorage.setItem('gf-blocker-nonLatins', JSON.stringify(CFG.nonLatins));
-        localStorage.setItem('gf-blocker-blacklist', JSON.stringify(CFG.blacklist));
         localStorage.setItem('gf-blocker-customBlacklist', CFG.customBlacklist);
         localStorage.setItem('gf-blocker-hiddenList', JSON.stringify(CFG.hiddenList));
     }
@@ -95,13 +88,6 @@
         if (!s || typeof s !== 'string') return [];
         return [...new Set(numArr(s.split(',').map(function (e) { return parseInt(e); })))];
     }
-    function isBL(text) {
-        if (!text || typeof text !== 'string') return false;
-        if (text.includes('hack') && (text.includes('EXPERIMENT_FLAGS') || text.includes('yt.'))) return false;
-        var t = ' ' + text + ' ';
-        for (var i = 0; i < FILTERS.rules.length; i++) { if (FILTERS.rules[i].test(t)) return true; }
-        return false;
-    }
 
     /* ---- CSS ---- */
     var CSS = '\
@@ -143,10 +129,6 @@
                 if (FILTERS.nonLatin.test(name) || FILTERS.nonLatin.test(desc))
                     element.classList.add('bl-blacklisted', 'bl-nl');
                 break;
-            case 'bl':
-                if (isBL(name) || isBL(desc))
-                    element.classList.add('bl-blacklisted', 'bl-bl');
-                break;
             case 'cbl':
                 if (customBlacklistFn && (customBlacklistFn(name) >= 0 || customBlacklistFn(desc) >= 0))
                     element.classList.add('bl-blacklisted', 'bl-cbl');
@@ -182,7 +164,6 @@
             var sid = +el.getAttribute('data-script-id');
             if (!(sid > 0)) continue;
             if (CFG.nonLatins) hideBL(el, 'nl');
-            if (CFG.blacklist) hideBL(el, 'bl');
             if (customBlacklistFn) hideBL(el, 'cbl');
             hideOne(el, sid);
         }
@@ -243,7 +224,6 @@
 <div style="background:#fff;max-width:460px;width:90%;border-radius:8px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;color:#222;font-family:sans-serif;font-size:14px;line-height:1.5">\
 <h2 style="margin:0 0 16px;font-size:18px">Filter Settings</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> Non-Latin Filter</label><span style="font-size:12px;color:#888">Blocks scripts with non-Latin characters</span></div>\
-<div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-bl"' + (CFG.blacklist ? ' checked' : '') + '> Built-in Blacklist</label><span style="font-size:12px;color:#888">Blocks gaming, bot, cheat scripts</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">Custom Blacklist</label><input type="text" id="bl-f-cbl" value="' + (CFG.customBlacklist || '') + '" placeholder="Comma-separated keywords" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit"><span style="font-size:12px;color:#888">Separate keywords with a comma</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">Hidden Scripts</label><textarea id="bl-f-hl" placeholder="Comma-separated script IDs" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit;min-height:60px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">Block individual scripts by their IDs</span></div>\
 <div style="text-align:right;margin-top:16px">\
@@ -257,7 +237,6 @@
 
         document.getElementById('bl-save').addEventListener('click', function () {
             CFG.nonLatins = document.getElementById('bl-f-nl').checked;
-            CFG.blacklist = document.getElementById('bl-f-bl').checked;
             CFG.customBlacklist = document.getElementById('bl-f-cbl').value || '';
             CFG.hiddenList = strToArr(document.getElementById('bl-f-hl').value);
             saveCfg();
