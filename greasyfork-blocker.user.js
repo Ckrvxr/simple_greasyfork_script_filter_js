@@ -31,7 +31,7 @@
             hide: 'Hide',
             unhide: 'Unhide'
         },
-        'zh-CN': {
+        'zh-Hans': {
             groupTitle: '拦截器：',
             blacklisted: '已屏蔽',
             hidden: '已隐藏',
@@ -51,7 +51,7 @@
             hide: '隐藏',
             unhide: '显示'
         },
-        'zh-TW': {
+        'zh-Hant': {
             groupTitle: '封鎖器：',
             blacklisted: '已封鎖',
             hidden: '已隱藏',
