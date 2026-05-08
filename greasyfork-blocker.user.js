@@ -19,11 +19,11 @@
             nonLatin: 'Non-Latin Filter',
             nonLatinNote: 'Blocks scripts with non-Latin characters',
             regexMatch: 'Regex Match',
-            regexMatchPlace: 're/word, keyword',
-            regexMatchNote: 'Regex patterns or keywords, comma-separated.',
+            regexMatchPlace: 're/^test/i\n学习通\n网课',
+            regexMatchNote: 'One regex or keyword per line. Lines matching a script\'s name or description will blacklist it.',
             hideScripts: 'Hidden Scripts',
-            hidePlace: 'Comma-separated script IDs',
-            hideNote: 'Block individual scripts by their IDs',
+            hidePlace: '12345\n67890',
+            hideNote: 'One script ID per line.',
             cancel: 'Cancel',
             save: 'Save',
             hide: 'Hide',
@@ -37,11 +37,11 @@
             nonLatin: '非拉丁字符过滤',
             nonLatinNote: '屏蔽标题或描述含非拉丁字符的脚本',
             regexMatch: '正则表达式匹配',
-            regexMatchPlace: 're/^test/i, 学习通, 网课',
-            regexMatchNote: '正则或关键词，逗号分隔。',
+            regexMatchPlace: 're/^test/i\n学习通\n网课',
+            regexMatchNote: '每行一个正则或关键词。匹配脚本名称或描述的会被屏蔽。',
             hideScripts: '隐藏脚本',
-            hidePlace: '逗号分隔的脚本ID',
-            hideNote: '通过ID屏蔽单个脚本',
+            hidePlace: '12345\n67890',
+            hideNote: '每行一个脚本ID。',
             cancel: '取消',
             save: '保存',
             hide: '隐藏',
@@ -58,8 +58,26 @@
             regexMatchPlace: 're/^test/i, 學習通, 網課',
             regexMatchNote: '正則或關鍵詞，逗號分隔。',
             hideScripts: '隱藏腳本',
-            hidePlace: '逗號分隔的腳本ID',
-            hideNote: '通過ID封鎖單個腳本',
+            hidePlace: '12345\n67890',
+            hideNote: '每行一個腳本ID。',
+            cancel: '取消',
+            save: '儲存',
+            hide: '隱藏',
+            unhide: '顯示'
+        },
+        'zh-TW': {
+            groupTitle: '封鎖器：',
+            blacklisted: '已封鎖',
+            hidden: '已隱藏',
+            filterSettings: '過濾設定',
+            nonLatin: '非拉丁字元過濾',
+            nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
+            regexMatch: '正規表達式匹配',
+            regexMatchPlace: 're/^test/i\n學習通\n網課',
+            regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
+            hideScripts: '隱藏腳本',
+            hidePlace: '12345\n67890',
+            hideNote: '每行一個腳本ID。',
             cancel: '取消',
             save: '儲存',
             hide: '隱藏',
@@ -67,11 +85,11 @@
         },
         'zh-HK': {
             regexMatch: '正規表達式匹配',
-            regexMatchPlace: 're/^test/i, 學習通, 網課',
-            regexMatchNote: '正則或關鍵詞，逗號分隔。',
+            regexMatchPlace: 're/^test/i\n學習通\n網課',
+            regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
             hideScripts: '隱藏腳本',
-            hidePlace: '逗號分隔的腳本ID',
-            hideNote: '通過ID封鎖單個腳本',
+            hidePlace: '12345\n67890',
+            hideNote: '每行一個腳本ID。',
             cancel: '取消',
             save: '儲存',
             hide: '隱藏',
@@ -85,11 +103,11 @@
             nonLatin: '非ラテン文字フィルター',
             nonLatinNote: '非ラテン文字を含むスクリプトをブロック',
             regexMatch: '正規表現マッチ',
-            regexMatchPlace: 're/^test/i, 学习通, 网课',
-            regexMatchNote: '正規表現またはキーワード（カンマ区切り）。',
+            regexMatchPlace: 're/^test/i\n学習通\nネット授業',
+            regexMatchNote: '各行に正規表現またはキーワード。一致するスクリプトはブロックされます。',
             hideScripts: '非表示スクリプト',
-            hidePlace: 'カンマ区切りのスクリプトID',
-            hideNote: 'IDで個別のスクリプトを非表示',
+            hidePlace: '12345\n67890',
+            hideNote: '1行に1つのスクリプトID。',
             cancel: 'キャンセル',
             save: '保存',
             hide: '非表示',
@@ -149,7 +167,7 @@
             txt = txt.substring(0, i) + '\uE084' + reArr.length + 'r' + txt.substring(j + o.length);
             reArr.push(new RegExp(rc, o));
         }
-        var rules = txt.replace(/[，、]/g, ',').split(',').map(function (e) { return e.trim(); });
+        var rules = txt.replace(/[，、]/g, ',').split(/,|\n/).map(function (e) { return e.trim(); }).filter(function (e) { return e; });
         customBlacklistFn = function (text) {
             var t0 = text.replace(/\uE084/g, '\uE084x');
             for (var k = 0; k < rules.length; k++) {
@@ -178,7 +196,7 @@
     }
     function strToArr(s) {
         if (!s || typeof s !== 'string') return [];
-        return [...new Set(numArr(s.replace(/[，、]/g, ',').split(',').map(function (e) { return parseInt(e); })))];
+        return [...new Set(numArr(s.replace(/[，、]/g, ',').split(/,|\n/).map(function (e) { return parseInt(e); }).filter(function (e) { return !isNaN(e); })))];
     }
 
     /* ---- CSS ---- */
@@ -316,12 +334,21 @@
 <div style="background:#fff;max-width:460px;width:90%;border-radius:8px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;color:#222;font-family:sans-serif;font-size:14px;line-height:1.5">\
 <h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><input type="text" id="bl-f-cbl" value="' + (CFG.customBlacklist || '') + '" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit"><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit;min-height:60px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><textarea id="bl-f-cbl" rows="3" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px">' + (CFG.customBlacklist || '') + '</textarea><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;min-height:100px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
 <div style="text-align:right;margin-top:16px">\
 <button id="bl-cancel" style="padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px">' + T('cancel') + '</button>\
 <button id="bl-save" style="padding:8px 16px;border:none;background:#4f46e5;color:#fff;border-radius:4px;cursor:pointer;font-weight:600">' + T('save') + '</button></div></div></div>';
         document.body.appendChild(c);
+
+        function autoResize(el) {
+            el.style.height = ''; el.style.height = el.scrollHeight + 'px';
+        }
+        var tas = c.querySelectorAll('textarea');
+        for (var ti = 0; ti < tas.length; ti++) {
+            autoResize(tas[ti]);
+            tas[ti].addEventListener('input', function () { autoResize(this); });
+        }
 
         var close = function () { c.remove(); };
         c.querySelector('div').addEventListener('click', function (e) { if (e.target === e.currentTarget) close(); });
