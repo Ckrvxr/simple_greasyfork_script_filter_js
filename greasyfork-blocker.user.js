@@ -9,6 +9,98 @@
 (function () {
     'use strict';
 
+    /* ---- i18n ---- */
+    var LOCALES = {
+        'en': {
+            groupTitle: 'Blocker:',
+            blacklisted: 'Blacklisted',
+            hidden: 'Hidden',
+            filterSettings: 'Filter Settings',
+            nonLatin: 'Non-Latin Filter',
+            nonLatinNote: 'Blocks scripts with non-Latin characters',
+            regexMatch: 'Regex Match',
+            regexMatchPlace: 're/word, keyword',
+            regexMatchNote: 'Regex patterns or keywords, comma-separated.',
+            hideScripts: 'Hidden Scripts',
+            hidePlace: 'Comma-separated script IDs',
+            hideNote: 'Block individual scripts by their IDs',
+            cancel: 'Cancel',
+            save: 'Save',
+            hide: 'Hide',
+            unhide: 'Unhide'
+        },
+        'zh-CN': {
+            groupTitle: '拦截器：',
+            blacklisted: '已屏蔽',
+            hidden: '已隐藏',
+            filterSettings: '过滤设置',
+            nonLatin: '非拉丁字符过滤',
+            nonLatinNote: '屏蔽标题或描述含非拉丁字符的脚本',
+            regexMatch: '正则表达式匹配',
+            regexMatchPlace: 're/^test/i, 学习通, 网课',
+            regexMatchNote: '正则或关键词，逗号分隔。',
+            hideScripts: '隐藏脚本',
+            hidePlace: '逗号分隔的脚本ID',
+            hideNote: '通过ID屏蔽单个脚本',
+            cancel: '取消',
+            save: '保存',
+            hide: '隐藏',
+            unhide: '显示'
+        },
+        'zh-TW': {
+            groupTitle: '封鎖器：',
+            blacklisted: '已封鎖',
+            hidden: '已隱藏',
+            filterSettings: '過濾設定',
+            nonLatin: '非拉丁字元過濾',
+            nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
+            regexMatch: '正規表達式匹配',
+            regexMatchPlace: 're/^test/i, 學習通, 網課',
+            regexMatchNote: '正則或關鍵詞，逗號分隔。',
+            hideScripts: '隱藏腳本',
+            hidePlace: '逗號分隔的腳本ID',
+            hideNote: '通過ID封鎖單個腳本',
+            cancel: '取消',
+            save: '儲存',
+            hide: '隱藏',
+            unhide: '顯示'
+        },
+        'zh-HK': {
+            regexMatch: '正規表達式匹配',
+            regexMatchPlace: 're/^test/i, 學習通, 網課',
+            regexMatchNote: '正則或關鍵詞，逗號分隔。',
+            hideScripts: '隱藏腳本',
+            hidePlace: '逗號分隔的腳本ID',
+            hideNote: '通過ID封鎖單個腳本',
+            cancel: '取消',
+            save: '儲存',
+            hide: '隱藏',
+            unhide: '顯示'
+        },
+        'ja': {
+            groupTitle: 'ブロッカー：',
+            blacklisted: 'ブロック済み',
+            hidden: '非表示',
+            filterSettings: 'フィルター設定',
+            nonLatin: '非ラテン文字フィルター',
+            nonLatinNote: '非ラテン文字を含むスクリプトをブロック',
+            regexMatch: '正規表現マッチ',
+            regexMatchPlace: 're/^test/i, 学习通, 网课',
+            regexMatchNote: '正規表現またはキーワード（カンマ区切り）。',
+            hideScripts: '非表示スクリプト',
+            hidePlace: 'カンマ区切りのスクリプトID',
+            hideNote: 'IDで個別のスクリプトを非表示',
+            cancel: 'キャンセル',
+            save: '保存',
+            hide: '非表示',
+            unhide: '表示'
+        }
+    };
+
+    var lang = (document.documentElement.lang || 'en').replace(/_/g, '-');
+    if (!LOCALES[lang]) { var l2 = lang.substring(0, 2); lang = LOCALES[l2] ? l2 : 'en'; }
+    function T(k) { return (LOCALES[lang] || LOCALES.en)[k] || k; }
+
     /* ---- filter definitions ---- */
     var FILTERS = {
         nonLatin: /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu
@@ -57,7 +149,7 @@
             txt = txt.substring(0, i) + '\uE084' + reArr.length + 'r' + txt.substring(j + o.length);
             reArr.push(new RegExp(rc, o));
         }
-        var rules = txt.split(',').map(function (e) { return e.trim(); });
+        var rules = txt.replace(/[，、]/g, ',').split(',').map(function (e) { return e.trim(); });
         customBlacklistFn = function (text) {
             var t0 = text.replace(/\uE084/g, '\uE084x');
             for (var k = 0; k < rules.length; k++) {
@@ -86,7 +178,7 @@
     }
     function strToArr(s) {
         if (!s || typeof s !== 'string') return [];
-        return [...new Set(numArr(s.split(',').map(function (e) { return parseInt(e); })))];
+        return [...new Set(numArr(s.replace(/[，、]/g, ',').split(',').map(function (e) { return parseInt(e); })))];
     }
 
     /* ---- CSS ---- */
@@ -142,13 +234,13 @@
         if (hidden) element.classList.add('bl-hidden');
         var btn = document.createElement('span');
         btn.className = 'bl-btn';
-        btn.textContent = hidden ? 'Unhide' : 'Hide';
+        btn.textContent = hidden ? T('unhide') : T('hide');
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
             e.stopImmediatePropagation();
             var idx = CFG.hiddenList.indexOf(id);
-            if (idx === -1) { CFG.hiddenList.push(id); element.classList.add('bl-hidden'); btn.textContent = 'Unhide'; }
-            else { CFG.hiddenList.splice(idx, 1); element.classList.remove('bl-hidden'); btn.textContent = 'Hide'; }
+            if (idx === -1) { CFG.hiddenList.push(id); element.classList.add('bl-hidden'); btn.textContent = T('unhide'); }
+            else { CFG.hiddenList.splice(idx, 1); element.classList.remove('bl-hidden'); btn.textContent = T('hide'); }
             saveCfg();
         });
         var badge = element.querySelector('.badge-js, .badge-css');
@@ -192,10 +284,10 @@
         var d = document.createElement('div');
         d.className = 'list-option-group';
         d.id = 'bl-group';
-        d.innerHTML = 'Blocker:<ul>\
-<li class="list-option"><a href="#" id="bl-bl-opt">Blacklisted (0)</a></li>\
-<li class="list-option"><a href="#" id="bl-hl-opt">Hidden (0)</a></li>\
-<li class="list-option"><a href="#" id="bl-set">Filter Settings</a></li></ul>';
+        d.innerHTML = T('groupTitle') + '<ul>\
+<li class="list-option"><a href="#" id="bl-bl-opt">' + T('blacklisted') + ' (0)</a></li>\
+<li class="list-option"><a href="#" id="bl-hl-opt">' + T('hidden') + ' (0)</a></li>\
+<li class="list-option"><a href="#" id="bl-set">' + T('filterSettings') + '</a></li></ul>';
         var f = g.querySelector('div');
         (f || g).parentNode.insertBefore(d, f || null);
         var toggle = function (t) {
@@ -210,8 +302,8 @@
     function updateSidebar() {
         var bl = document.getElementById('bl-bl-opt');
         var hl = document.getElementById('bl-hl-opt');
-        if (bl) bl.textContent = 'Blacklisted (' + document.querySelectorAll('.script-list li.bl-blacklisted').length + ')';
-        if (hl) hl.textContent = 'Hidden (' + document.querySelectorAll('.script-list li.bl-hidden').length + ')';
+        if (bl) bl.textContent = T('blacklisted') + ' (' + document.querySelectorAll('.script-list li.bl-blacklisted').length + ')';
+        if (hl) hl.textContent = T('hidden') + ' (' + document.querySelectorAll('.script-list li.bl-hidden').length + ')';
     }
 
     /* ---- settings modal ---- */
@@ -222,13 +314,13 @@
         c.innerHTML = '\
 <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center">\
 <div style="background:#fff;max-width:460px;width:90%;border-radius:8px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;color:#222;font-family:sans-serif;font-size:14px;line-height:1.5">\
-<h2 style="margin:0 0 16px;font-size:18px">Filter Settings</h2>\
-<div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> Non-Latin Filter</label><span style="font-size:12px;color:#888">Blocks scripts with non-Latin characters</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">Custom Blacklist</label><input type="text" id="bl-f-cbl" value="' + (CFG.customBlacklist || '') + '" placeholder="Comma-separated keywords" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit"><span style="font-size:12px;color:#888">Separate keywords with a comma</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">Hidden Scripts</label><textarea id="bl-f-hl" placeholder="Comma-separated script IDs" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit;min-height:60px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">Block individual scripts by their IDs</span></div>\
+<h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
+<div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><input type="text" id="bl-f-cbl" value="' + (CFG.customBlacklist || '') + '" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit"><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font:inherit;min-height:60px">' + (CFG.hiddenList.join(', ') || '') + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
 <div style="text-align:right;margin-top:16px">\
-<button id="bl-cancel" style="padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px">Cancel</button>\
-<button id="bl-save" style="padding:8px 16px;border:none;background:#4f46e5;color:#fff;border-radius:4px;cursor:pointer;font-weight:600">Save</button></div></div></div>';
+<button id="bl-cancel" style="padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px">' + T('cancel') + '</button>\
+<button id="bl-save" style="padding:8px 16px;border:none;background:#4f46e5;color:#fff;border-radius:4px;cursor:pointer;font-weight:600">' + T('save') + '</button></div></div></div>';
         document.body.appendChild(c);
 
         var close = function () { c.remove(); };
