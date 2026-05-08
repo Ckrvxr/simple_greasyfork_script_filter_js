@@ -1,6 +1,17 @@
 // ==UserScript==
-// @name         GreasyFork Blocker
-// @description  Block unwanted scripts on GreasyFork. Non-Latin filter, custom keywords, and per-script hiding.
+// @name         Simple GreasyFork Script Filter
+// @name:zh-Hans 简单 GreasyFork 脚本过滤器
+// @name:zh-Hant 簡單 GreasyFork 腳本過濾器
+// @name:ja      シンプル GreasyFork スクリプトフィルター
+// @description  Block unwanted scripts on GreasyFork. Non-Latin filter, custom keywords, and per-script hiding. Compatible with most Greasyfork enhancement scripts.
+// @description:zh-Hans 在 GreasyFork 上屏蔽不需要的脚本。非拉丁字符过滤、自定义关键词、按脚本隐藏。兼容大部分 Greasyfork 美化与增强脚本。
+// @description:zh-Hant 在 GreasyFork 上封鎖不需要的腳本。非拉丁字元過濾、自訂關鍵詞、按腳本隱藏。兼容大部分 Greasyfork 美化与增强脚本。
+// @description:ja      GreasyFork で不要なスクリプトをブロック。非ラテン文字フィルター、カスタムキーワード、スクリプトごとの非表示。大部分 Greasyfork ページをサポート。
+// @namespace    simple_greasyfork_script_filter
+// @version      1.0.0
+// @license      Apache-2.0
+// @author       Ckrvxr
+// @homepage     https://github.com/Ckrvxr/simple_greasyfork_script_filter_js
 // @match        https://greasyfork.org/*
 // @run-at       document-end
 // @grant        none
@@ -12,7 +23,7 @@
     /* ---- i18n ---- */
     var LOCALES = {
         'en': {
-            groupTitle: 'Blocker:',
+            groupTitle: 'Script Filter:',
             blacklisted: 'Blacklisted',
             hidden: 'Hidden',
             filterSettings: 'Filter Settings',
@@ -30,7 +41,7 @@
             unhide: 'Unhide'
         },
         'zh-Hans': {
-            groupTitle: '拦截器：',
+            groupTitle: '脚本过滤器：',
             blacklisted: '已屏蔽',
             hidden: '已隐藏',
             filterSettings: '过滤设置',
@@ -48,7 +59,7 @@
             unhide: '显示'
         },
         'zh-Hant': {
-            groupTitle: '封鎖器：',
+            groupTitle: '腳本過濾器：',
             blacklisted: '已封鎖',
             hidden: '已隱藏',
             filterSettings: '過濾設定',
@@ -66,7 +77,7 @@
             unhide: '顯示'
         },
         'ja': {
-            groupTitle: 'ブロッカー：',
+            groupTitle: 'スクリプトフィルター：',
             blacklisted: 'ブロック済み',
             hidden: '非表示',
             filterSettings: 'フィルター設定',
