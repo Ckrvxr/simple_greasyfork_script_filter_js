@@ -18,8 +18,8 @@
             filterSettings: 'Filter Settings',
             nonLatin: 'Non-Latin Filter',
             nonLatinNote: 'Blocks scripts with non-Latin characters',
-            builtinBlacklist: 'VIP Video Blocker',
-            builtinBlacklistNote: 'Blocks VIP video parser scripts (VIP视频, 视频解析, etc.)',
+            vipResolve: 'VIP Video Blocker',
+            vipResolveNote: 'Blocks VIP video parser scripts (VIP视频, 视频解析, etc.)',
             regexMatch: 'Regex Match',
             regexMatchPlace: 're/^test/i\n学习通\n网课',
             regexMatchNote: 'One regex or keyword per line. Lines matching a script\'s name or description will blacklist it.',
@@ -38,8 +38,8 @@
             filterSettings: '过滤设置',
             nonLatin: '非拉丁字符过滤',
             nonLatinNote: '屏蔽标题或描述含非拉丁字符的脚本',
-            builtinBlacklist: 'VIP视频屏蔽',
-            builtinBlacklistNote: '屏蔽VIP视频解析类脚本（VIP视频、视频解析等）',
+            vipResolve: 'VIP视频屏蔽',
+            vipResolveNote: '屏蔽VIP视频解析类脚本（VIP视频、视频解析等）',
             regexMatch: '正则表达式匹配',
             regexMatchPlace: 're/^test/i\n学习通\n网课',
             regexMatchNote: '每行一个正则或关键词。匹配脚本名称或描述的会被屏蔽。',
@@ -58,8 +58,8 @@
             filterSettings: '過濾設定',
             nonLatin: '非拉丁字元過濾',
             nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
-            builtinBlacklist: 'VIP視頻封鎖',
-            builtinBlacklistNote: '封鎖VIP視頻解析類腳本（VIP視頻、視頻解析等）',
+            vipResolve: 'VIP視頻封鎖',
+            vipResolveNote: '封鎖VIP視頻解析類腳本（VIP視頻、視頻解析等）',
             regexMatch: '正規表達式匹配',
             regexMatchPlace: 're/^test/i\n學習通\n網課',
             regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
@@ -78,8 +78,8 @@
             filterSettings: 'フィルター設定',
             nonLatin: '非ラテン文字フィルター',
             nonLatinNote: '非ラテン文字を含むスクリプトをブロック',
-            builtinBlacklist: 'VIP動画ブロッカー',
-            builtinBlacklistNote: 'VIP動画パーサースクリプトをブロック（VIP動画、動画解析など）',
+            vipResolve: 'VIP動画ブロッカー',
+            vipResolveNote: 'VIP動画パーサースクリプトをブロック（VIP動画、動画解析など）',
             regexMatch: '正規表現マッチ',
             regexMatchPlace: 're/^test/i\n学習通\nネット授業',
             regexMatchNote: '各行に正規表現またはキーワード。一致するスクリプトはブロックされます。',
@@ -111,7 +111,7 @@
     /* ---- persistence ---- */
     var CFG = {
         nonLatins: false,
-        builtinBlacklist: true,
+        vipResolve: true,
         customBlacklist: '',
         hiddenList: []
     };
@@ -126,7 +126,7 @@
     function loadCfg() {
         try {
             CFG.nonLatins = JSON.parse(localStorage.getItem('gf-blocker-nonLatins') || 'false');
-            CFG.builtinBlacklist = JSON.parse(localStorage.getItem('gf-blocker-builtinBlacklist') || 'true');
+            CFG.vipResolve = JSON.parse(localStorage.getItem('gf-blocker-vipResolve') || 'true');
             CFG.customBlacklist = localStorage.getItem('gf-blocker-customBlacklist') || '';
             var hl = JSON.parse(localStorage.getItem('gf-blocker-hiddenList') || '[]');
             if (Array.isArray(hl)) {
@@ -142,7 +142,7 @@
     }
     function saveCfg() {
         localStorage.setItem('gf-blocker-nonLatins', JSON.stringify(CFG.nonLatins));
-        localStorage.setItem('gf-blocker-builtinBlacklist', JSON.stringify(CFG.builtinBlacklist));
+        localStorage.setItem('gf-blocker-vipResolve', JSON.stringify(CFG.vipResolve));
         localStorage.setItem('gf-blocker-customBlacklist', CFG.customBlacklist);
         localStorage.setItem('gf-blocker-hiddenList', JSON.stringify(CFG.hiddenList));
     }
@@ -276,7 +276,7 @@
             var sid = +el.getAttribute('data-script-id');
             if (!(sid > 0)) continue;
             if (CFG.nonLatins) hideBL(el, 'nl');
-            if (CFG.builtinBlacklist) hideBL(el, 'bl');
+            if (CFG.vipResolve) hideBL(el, 'bl');
             if (customBlacklistFn) hideBL(el, 'cbl');
             hideOne(el, sid);
         }
@@ -337,7 +337,7 @@
 <div style="background:#fff;max-width:460px;width:90%;border-radius:8px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;color:#222;font-family:sans-serif;font-size:14px;line-height:1.5">\
 <h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
-<div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-bl"' + (CFG.builtinBlacklist ? ' checked' : '') + '> ' + T('builtinBlacklist') + '</label><span style="font-size:12px;color:#888">' + T('builtinBlacklistNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-bl"' + (CFG.vipResolve ? ' checked' : '') + '> ' + T('vipResolve') + '</label><span style="font-size:12px;color:#888">' + T('vipResolveNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><textarea id="bl-f-cbl" rows="3" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;font-family:monospace">' + (CFG.customBlacklist || '') + '</textarea><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label>\
 <div style="display:flex;gap:4px;margin-bottom:6px">\
@@ -406,7 +406,7 @@
 
         document.getElementById('bl-save').addEventListener('click', function () {
             CFG.nonLatins = document.getElementById('bl-f-nl').checked;
-            CFG.builtinBlacklist = document.getElementById('bl-f-bl').checked;
+            CFG.vipResolve = document.getElementById('bl-f-bl').checked;
             CFG.customBlacklist = document.getElementById('bl-f-cbl').value || '';
             CFG.hiddenList = _hl;
             saveCfg();
