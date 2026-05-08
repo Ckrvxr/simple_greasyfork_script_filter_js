@@ -8,7 +8,7 @@
 // @description:zh-TW 在 GreasyFork 上封鎖不需要的腳本。非拉丁字元過濾、自訂關鍵詞、按腳本隱藏。兼容大部分 Greasyfork 美化与增强脚本。
 // @description:ja      GreasyFork で不要なスクリプトをブロック。非ラテン文字フィルター、カスタムキーワード、スクリプトごとの非表示。大部分 Greasyfork ページをサポート。
 // @namespace    simple_greasyfork_script_filter
-// @version      1.0.0
+// @version      1.1.0
 // @license      Apache-2.0
 // @author       Ckrvxr
 // @homepage     https://github.com/Ckrvxr/simple_greasyfork_script_filter_js
@@ -24,91 +24,91 @@
     var LOCALES = {
         'en': {
             groupTitle: 'Script Filter:',
-            blacklisted: 'Blacklisted',
-            hidden: 'Hidden',
-            dateFiltered: 'Date Filtered',
-            filterSettings: 'Filter Settings',
+            blacklisted: 'Filter by Regex',
+            hidden: 'Filter by Script ID',
+            dateFiltered: 'Filter by Update Date',
+            filterSettings: 'Script Filter Settings',
             nonLatin: 'Non-Latin Filter',
-            nonLatinNote: 'Blocks scripts with non-Latin characters',
-            dateFilter: 'Date Filter',
-            dateFilterNote: 'Hide scripts last updated before this date',
+            nonLatinNote: 'Block scripts with non-Latin characters in title or description',
+            dateFilter: 'Filter by Update Date',
+            dateFilterNote: 'Hide scripts updated before the specified date',
             datePlaceholder: 'YYYY-MM-DD',
-            regexMatch: 'Regex Match',
-            regexMatchPlace: 're/^test/i\n学习通\n网课',
-            regexMatchNote: 'One regex or keyword per line. Lines matching a script\'s name or description will blacklist it.',
-            hideScripts: 'Hidden Scripts',
-            hideAddPlace: 'Add script ID',
-            hideSearchPlace: 'Search...',
+            regexMatch: 'Filter by Regex',
+            regexMatchPlace: 're/^test/i\nLearning Tool\nOnline Course',
+            regexMatchNote: 'Each line is a regex or keyword. Matching scripts will be filtered.',
+            hideScripts: 'Filter by Script ID',
+            hideAddPlace: 'Add Script ID',
+            hideSearchPlace: 'Search script name or ID ...',
             cancel: 'Cancel',
             save: 'Save',
-            hide: 'Hide',
-            unhide: 'Unhide'
+            hide: 'Filter',
+            unhide: 'Unfilter'
         },
         'zh-Hans': {
             groupTitle: '脚本过滤器：',
-            blacklisted: '已屏蔽',
-            hidden: '已隐藏',
-            dateFiltered: '日期过滤',
-            filterSettings: '过滤设置',
-            nonLatin: '非拉丁字符过滤',
+            blacklisted: '按正则表达式过滤',
+            hidden: '按脚本ID过滤',
+            dateFiltered: '按更新日期过滤',
+            filterSettings: '脚本过滤器设置',
+            nonLatin: '过滤非拉丁字符脚本',
             nonLatinNote: '屏蔽标题或描述含非拉丁字符的脚本',
-            dateFilter: '日期过滤',
+            dateFilter: '按更新日期过滤',
             dateFilterNote: '隐藏指定日期之前最后更新的脚本',
             datePlaceholder: '年-月-日',
-            regexMatch: '正则表达式匹配',
+            regexMatch: '按正则表达式匹配过滤',
             regexMatchPlace: 're/^test/i\n学习通\n网课',
-            regexMatchNote: '每行一个正则或关键词。匹配脚本名称或描述的会被屏蔽。',
-            hideScripts: '隐藏脚本',
+            regexMatchNote: '每行一个正则或关键词。匹配中脚本名称或描述的会被过滤。',
+            hideScripts: '按脚本ID过滤',
             hideAddPlace: '添加脚本ID',
-            hideSearchPlace: '搜索...',
+            hideSearchPlace: '搜索脚本名称或 ID ...',
             cancel: '取消',
             save: '保存',
-            hide: '隐藏',
-            unhide: '显示'
+            hide: '过滤',
+            unhide: '取消过滤'
         },
         'zh-Hant': {
             groupTitle: '腳本過濾器：',
-            blacklisted: '已封鎖',
-            hidden: '已隱藏',
-            dateFiltered: '日期過濾',
-            filterSettings: '過濾設定',
-            nonLatin: '非拉丁字元過濾',
+            blacklisted: '按正則表達式過濾',
+            hidden: '按腳本ID過濾',
+            dateFiltered: '按更新日期過濾',
+            filterSettings: '腳本過濾器設定',
+            nonLatin: '過濾非拉丁字元腳本',
             nonLatinNote: '封鎖標題或描述含非拉丁字元的腳本',
-            dateFilter: '日期過濾',
+            dateFilter: '按更新日期過濾',
             dateFilterNote: '隱藏指定日期之前最後更新的腳本',
             datePlaceholder: '年-月-日',
-            regexMatch: '正規表達式匹配',
+            regexMatch: '按正則表達式匹配過濾',
             regexMatchPlace: 're/^test/i\n學習通\n網課',
             regexMatchNote: '每行一個正則或關鍵詞。匹配腳本名稱或描述的將被封鎖。',
-            hideScripts: '隱藏腳本',
+            hideScripts: '按腳本ID過濾',
             hideAddPlace: '添加腳本ID',
-            hideSearchPlace: '搜索...',
+            hideSearchPlace: '搜索腳本名稱或 ID ...',
             cancel: '取消',
             save: '儲存',
-            hide: '隱藏',
-            unhide: '顯示'
+            hide: '過濾',
+            unhide: '取消過濾'
         },
         'ja': {
             groupTitle: 'スクリプトフィルター：',
-            blacklisted: 'ブロック済み',
-            hidden: '非表示',
-            dateFiltered: '日付フィルター',
-            filterSettings: 'フィルター設定',
-            nonLatin: '非ラテン文字フィルター',
-            nonLatinNote: '非ラテン文字を含むスクリプトをブロック',
-            dateFilter: '日付フィルター',
-            dateFilterNote: '指定日以前に最終更新されたスクリプトを非表示',
+            blacklisted: '正規表現でフィルター',
+            hidden: 'スクリプトIDでフィルター',
+            dateFiltered: '更新日でフィルター',
+            filterSettings: 'スクリプトフィルター設定',
+            nonLatin: '非ラテン文字をフィルター',
+            nonLatinNote: 'タイトルまたは説明に非ラテン文字を含むスクリプトをブロック',
+            dateFilter: '更新日でフィルター',
+            dateFilterNote: '指定日以前に更新されたスクリプトを非表示',
             datePlaceholder: 'YYYY-MM-DD',
-            regexMatch: '正規表現マッチ',
+            regexMatch: '正規表現でフィルター',
             regexMatchPlace: 're/^test/i\n学習通\nネット授業',
-            regexMatchNote: '各行に正規表現またはキーワード。一致するスクリプトはブロックされます。',
-            hideScripts: '非表示スクリプト',
+            regexMatchNote: '各行に正規表現またはキーワード。一致するスクリプトはフィルターされます。',
+            hideScripts: 'スクリプトIDでフィルター',
             hideAddPlace: 'スクリプトIDを追加',
-            hideSearchPlace: '検索...',
+            hideSearchPlace: 'スクリプト名またはIDを検索...',
             cancel: 'キャンセル',
             save: '保存',
-            hide: '非表示',
-            unhide: '表示'
+            hide: 'フィルター',
+            unhide: 'フィルター解除'
         }
     };
     var langAlias = { 
@@ -329,8 +329,8 @@
         d.id = 'bl-group';
         d.innerHTML = T('groupTitle') + '<ul>\
 <li class="list-option"><a href="#" id="bl-bl-opt">' + T('blacklisted') + ' (0)</a></li>\
-<li class="list-option"><a href="#" id="bl-hl-opt">' + T('hidden') + ' (0)</a></li>\
 <li class="list-option"><a href="#" id="bl-dt-opt">' + T('dateFiltered') + ' (0)</a></li>\
+<li class="list-option"><a href="#" id="bl-hl-opt">' + T('hidden') + ' (0)</a></li>\
 <li class="list-option"><a href="#" id="bl-set">' + T('filterSettings') + '</a></li></ul>';
         var f = g.querySelector('div');
         (f || g).parentNode.insertBefore(d, f || null);
