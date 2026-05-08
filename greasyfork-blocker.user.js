@@ -314,20 +314,66 @@
 <h2 style="margin:0 0 16px;font-size:18px">' + T('filterSettings') + '</h2>\
 <div style="margin-bottom:12px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="bl-f-nl"' + (CFG.nonLatins ? ' checked' : '') + '> ' + T('nonLatin') + '</label><span style="font-size:12px;color:#888">' + T('nonLatinNote') + '</span></div>\
 <div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('regexMatch') + '</label><textarea id="bl-f-cbl" rows="3" placeholder="' + T('regexMatchPlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;font-family:monospace">' + (CFG.customBlacklist || '') + '</textarea><span style="font-size:12px;color:#888">' + T('regexMatchNote') + '</span></div>\
-<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label><textarea id="bl-f-hl" placeholder="' + T('hidePlace') + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:14px;font-family:monospace;min-height:100px">' + (function(){return CFG.hiddenList.map(function(e){return e.id + (e.name ? ' ' + e.name : '');}).join('\n');})() + '</textarea><span style="font-size:12px;color:#888">' + T('hideNote') + '</span></div>\
+<div style="margin-bottom:12px"><label style="display:block;margin-bottom:4px;font-weight:600">' + T('hideScripts') + '</label>\
+<div style="display:flex;gap:4px;margin-bottom:6px">\
+<input type="text" id="bl-hl-add" placeholder="Add script ID" style="flex:1;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-family:monospace;font-size:13px">\
+<button id="bl-hl-add-btn" style="padding:6px 12px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;font-size:13px">+</button></div>\
+<input type="text" id="bl-hl-search" placeholder="Search..." style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:13px;margin-bottom:6px">\
+<div id="bl-hl-items" style="max-height:300px;overflow-y:auto;border:1px solid #eee;border-radius:4px;font-family:monospace;font-size:13px"></div></div>\
 <div style="text-align:right;margin-top:16px">\
 <button id="bl-cancel" style="padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:4px;cursor:pointer;margin-right:8px">' + T('cancel') + '</button>\
 <button id="bl-save" style="padding:8px 16px;border:none;background:#4f46e5;color:#fff;border-radius:4px;cursor:pointer;font-weight:600">' + T('save') + '</button></div></div></div>';
         document.body.appendChild(c);
 
-        function autoResize(el) {
-            el.style.height = ''; el.style.height = el.scrollHeight + 'px';
+        var _hl = CFG.hiddenList.map(function (e) { return { id: e.id, name: e.name }; });
+        var _search = '';
+
+        function renderHL() {
+            var container = document.getElementById('bl-hl-items');
+            if (!container) return;
+            var q = _search.toLowerCase();
+            var filtered = _hl.filter(function (e) {
+                return !q || ('' + e.id).indexOf(q) !== -1 || (e.name || '').toLowerCase().indexOf(q) !== -1;
+            });
+            container.innerHTML = filtered.map(function (e) {
+                var text = e.id + (e.name ? ' ' + e.name : '');
+                return '<div style="display:flex;align-items:center;padding:4px 8px;border-bottom:1px solid #f0f0f0">\
+<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + text + '</span>\
+<span class="bl-hl-del" data-id="' + e.id + '" style="cursor:pointer;color:#999;padding:0 4px;font-family:sans-serif">✕</span></div>';
+            }).join('');
+            Array.prototype.forEach.call(container.querySelectorAll('.bl-hl-del'), function (el) {
+                el.addEventListener('click', function () {
+                    var id = +this.getAttribute('data-id');
+                    for (var k = 0; k < _hl.length; k++) {
+                        if (_hl[k].id === id) { _hl.splice(k, 1); break; }
+                    }
+                    renderHL();
+                });
+            });
         }
-        var tas = c.querySelectorAll('textarea');
-        for (var ti = 0; ti < tas.length; ti++) {
-            autoResize(tas[ti]);
-            tas[ti].addEventListener('input', function () { autoResize(this); });
-        }
+
+        renderHL();
+
+        document.getElementById('bl-hl-search').addEventListener('input', function () {
+            _search = this.value;
+            renderHL();
+        });
+
+        document.getElementById('bl-hl-add-btn').addEventListener('click', function () {
+            var input = document.getElementById('bl-hl-add');
+            var val = input.value.trim();
+            if (!val) return;
+            var n = parseInt(val);
+            if (!isNaN(n)) {
+                if (_hl.some(function (e) { return e.id === n; })) { input.value = ''; return; }
+                _hl.push({ id: n, name: '' });
+                input.value = '';
+                renderHL();
+            }
+        });
+        document.getElementById('bl-hl-add').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') document.getElementById('bl-hl-add-btn').click();
+        });
 
         var close = function () { c.remove(); };
         c.querySelector('div').addEventListener('click', function (e) { if (e.target === e.currentTarget) close(); });
@@ -336,15 +382,7 @@
         document.getElementById('bl-save').addEventListener('click', function () {
             CFG.nonLatins = document.getElementById('bl-f-nl').checked;
             CFG.customBlacklist = document.getElementById('bl-f-cbl').value || '';
-            var hlRaw = document.getElementById('bl-f-hl').value || '';
-            CFG.hiddenList = [];
-            hlRaw.split(/\n/).forEach(function (line) {
-                line = line.trim();
-                if (!line) return;
-                var m = /^(\d+)\s+(.+)$/.exec(line);
-                if (m) { CFG.hiddenList.push({ id: +m[1], name: m[2].trim() }); }
-                else { var n = parseInt(line); if (!isNaN(n)) CFG.hiddenList.push({ id: n, name: '' }); }
-            });
+            CFG.hiddenList = _hl;
             saveCfg();
             buildCustomBlacklist(CFG.customBlacklist);
             close();
